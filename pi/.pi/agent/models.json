@@ -7,7 +7,13 @@
       "models": [
         {
           "id": "Qwen3.8 Flash Next",
-          "name": "Qwen3.8 FN"
+          "name": "Qwen3.8 FN",
+          "contextWindow": 250000
+        },
+        {
+          "id": "Qwen4-35B-A3B",
+          "name": "Qwen4",
+          "contextWindow": 131000
         }
       ]
     }

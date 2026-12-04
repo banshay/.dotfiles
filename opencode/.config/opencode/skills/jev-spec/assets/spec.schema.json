@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jev.local/schemas/spec.schema.json",
+  "title": "JEV spec",
+  "description": "One spec: a page to open, goals that must become visible, and what the decider may touch.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["url", "budget", "allow", "decider_url", "goals"],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Editor schema — inert for the harness, drives editors"
+    },
+    "url": {
+      "type": "string",
+      "description": "Page to open; deep-link to the target route"
+    },
+    "budget": {
+      "type": "object",
+      "description": "Hard stops for the whole run",
+      "additionalProperties": false,
+      "required": ["max_probes", "max_minutes"],
+      "properties": {
+        "max_probes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum number of decider probes"
+        },
+        "max_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum wall-clock minutes for the run"
+        }
+      }
+    },
+    "allow": {
+      "type": "object",
+      "description": "Hosts the browser may visit and the actions the decider may take",
+      "additionalProperties": false,
+      "required": ["domains", "actions"],
+      "properties": {
+        "domains": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Bare host names only, no scheme and no port; the browser refuses any other origin"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "enum": ["click", "fill", "select", "scroll_up", "scroll_down", "reload", "wait"]
+          },
+          "description": "Actions the decider may take; [] means observe-only"
+        }
+      }
+    },
+    "decider_url": {
+      "type": "string",
+      "description": "systemone endpoint asked for every decision: base URL plus the /v1/systemone suffix"
+    },
+    "model": {
+      "type": "string",
+      "description": "Model name sent to the decider",
+      "default": "jev-latest"
+    },
+    "api_key": {
+      "type": "string",
+      "description": "Bearer token for the decider endpoint"
+    },
+    "fill_values": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Extra texts the decider may type/select (e.g. a reservation id)"
+    },
+    "goals": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Checked in order; the run is done when all are met",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text"],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "One concrete sentence that can be judged from the screen alone"
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 0.5,
+            "description": "Confidence at which the decider's verdict counts as MET"
+          },
+          "is_auth": {
+            "type": "boolean",
+            "default": false,
+            "description": "Marks the login goal; grants click and fill implicitly and unlocks {{username}}/{{password}}"
+          }
+        }
+      }
+    },
+    "auth": {
+      "type": "object",
+      "description": "Credentials usable only by a goal marked is_auth; ${VAR} names are resolved from the environment",
+      "additionalProperties": false,
+      "required": ["username", "password"],
+      "properties": {
+        "username": { "type": "string" },
+        "password": { "type": "string" },
+        "logined_when": {
+          "type": "string",
+          "description": "Temporary: the current parser still requires this and the controller prepends its own login goal from it"
+        }
+      }
+    },
+    "mutuallyExclusive": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Names of specs that must never run concurrently with this one"
+    },
+    "mcp": {
+      "type": "object",
+      "description": "Browser overrides",
+      "additionalProperties": false,
+      "properties": {
+        "argv": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["npx", "-y", "@playwright/mcp@0.0.83"],
+          "description": "Command that launches the Playwright MCP server"
+        },
+        "browser": {
+          "type": "string",
+          "default": "chromium",
+          "description": "Browser to launch"
+        },
+        "headless": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run without a visible window; Keycloak apps may need headed mode"
+        },
+        "profile_dir": {
+          "type": "string",
+          "default": "",
+          "description": "Browser profile directory; one browser per profile"
+        },
+        "viewport": {
+          "type": "string",
+          "default": "1280x720",
+          "description": "Viewport size as WIDTHxHEIGHT"
+        },
+        "insecure_origins": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Origins served over plain http"
+        }
+      }
+    }
+  }
+}

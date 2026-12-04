@@ -1,0 +1,1 @@
+../../../../../opencode/.config/opencode/skills/jev-spec/SKILL.md

@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jev.local/schemas/suite.schema.json",
+  "title": "JEV suite defaults",
+  "description": "Shared defaults for a suite folder; applied only where a spec omits the field.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Editor schema — inert for the harness, drives editors"
+    },
+    "url": {
+      "type": "string",
+      "description": "Default page to open; deep-link to the target route"
+    },
+    "model": {
+      "type": "string",
+      "description": "Model name sent to the decider",
+      "default": "jev-latest"
+    },
+    "decider_url": {
+      "type": "string",
+      "description": "systemone endpoint asked for every decision: base URL plus the /v1/systemone suffix"
+    },
+    "api_key": {
+      "type": "string",
+      "description": "Bearer token for the decider endpoint"
+    },
+    "auth": {
+      "type": "object",
+      "description": "Credentials usable only by a goal marked is_auth; ${VAR} names are resolved from the environment",
+      "additionalProperties": false,
+      "required": ["username", "password"],
+      "properties": {
+        "username": { "type": "string" },
+        "password": { "type": "string" },
+        "logined_when": {
+          "type": "string",
+          "description": "Temporary: the current parser still requires this and the controller prepends its own login goal from it"
+        }
+      }
+    },
+    "allow": {
+      "type": "object",
+      "description": "Hosts the browser may visit and the actions the decider may take",
+      "additionalProperties": false,
+      "required": ["domains", "actions"],
+      "properties": {
+        "domains": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Bare host names only, no scheme and no port; the browser refuses any other origin"
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "enum": ["click", "fill", "select", "scroll_up", "scroll_down", "reload", "wait"]
+          },
+          "description": "Actions the decider may take; [] means observe-only"
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "description": "Hard stops for the whole run",
+      "additionalProperties": false,
+      "required": ["max_probes", "max_minutes"],
+      "properties": {
+        "max_probes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum number of decider probes"
+        },
+        "max_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum wall-clock minutes for the run"
+        }
+      }
+    },
+    "fill_values": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Extra texts the decider may type/select (e.g. a reservation id)"
+    },
+    "mcp": {
+      "type": "object",
+      "description": "Browser overrides",
+      "additionalProperties": false,
+      "properties": {
+        "argv": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": ["npx", "-y", "@playwright/mcp@0.0.83"],
+          "description": "Command that launches the Playwright MCP server"
+        },
+        "browser": {
+          "type": "string",
+          "default": "chromium",
+          "description": "Browser to launch"
+        },
+        "headless": {
+          "type": "boolean",
+          "default": false,
+          "description": "Run without a visible window; Keycloak apps may need headed mode"
+        },
+        "profile_dir": {
+          "type": "string",
+          "default": "",
+          "description": "Browser profile directory; one browser per profile"
+        },
+        "viewport": {
+          "type": "string",
+          "default": "1280x720",
+          "description": "Viewport size as WIDTHxHEIGHT"
+        },
+        "insecure_origins": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Origins served over plain http"
+        }
+      }
+    },
+    "on_failure": {
+      "enum": ["continue", "stop"],
+      "description": "What the suite does when a spec fails"
+    }
+  }
+}

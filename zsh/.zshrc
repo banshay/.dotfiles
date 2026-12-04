@@ -113,9 +113,13 @@ export NVM_DIR="$HOME/.nvm"
 alias nvim='$HOME/.local/bin/nvim.appimage'
 
 #tmux-sessionizer
-bindkey -s ^f "tmux-sessionizer\n"
+#bindkey -s ^f "tmux-sessionizer\n"
+
+#rex-sessionizer
+bindkey -s ^f "rex-sessionizer\n"
 
 alias tmux-sessionizer='$HOME/.local/scripts/tmux-sessionizer'
+alias rex-sessionizer='$HOME/.local/scripts/rex-sessionizer'
 
 if [ -f ~/.bash_aliases ]; then
     source ~/.bash_aliases

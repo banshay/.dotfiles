@@ -32,8 +32,17 @@ return {
 				scss = { "prettier" },
 				markdown = { "prettier" },
 				yaml = { "prettier" },
+				odin = { "odinfmt" },
 			},
 			formatters = {
+				odinfmt = {
+					-- ols's LSP formatting and bare odinfmt wrap at 100 chars,
+					-- odinfmt can't read config from the editor, so point it at
+					-- a file. Project-local odinfmt.json files no longer apply
+					-- unless passed here too.
+					args = { "-stdin", "-config=" .. vim.fn.stdpath("config") .. "/odinfmt.json" },
+					stdin = true,
+				},
 				prettier = {
 					options = {
 						ft_parsers = {

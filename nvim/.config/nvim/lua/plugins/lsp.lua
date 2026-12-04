@@ -20,9 +20,9 @@ return {
 						desc = "Source Action",
 						has = "codeAction",
 					},
-					{ "<leader>ca", false, mode = "x" },
+					{ "<leader>cA", false, mode = "x" },
 					{
-						"<leader>cA",
+						"<leader>ca",
 						vim.lsp.buf.code_action,
 						desc = "Code Action",
 						mode = { "n", "x" },
@@ -32,14 +32,14 @@ return {
 			},
 			zls = {
 				settings = {
-			ts_ls = {
-				init_options = {
-					preferences = {
-						importModuleSpecifierPreference = "relative",
+					ts_ls = {
+						init_options = {
+							preferences = {
+								importModuleSpecifierPreference = "relative",
+							},
+						},
 					},
-				},
-			},
-			zls = {
+					zls = {
 						inlay_hints_show_builtin = false,
 						inlay_hints_show_parameter_name = true,
 						inlay_hints_hide_redundant_param_names = true,

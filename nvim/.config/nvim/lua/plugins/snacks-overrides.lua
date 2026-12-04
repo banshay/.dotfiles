@@ -29,6 +29,13 @@ return {
 		},
 		picker = {
 			enabled = false,
+			win = {
+				input = { keys = { ["<c-f>"] = false } },
+				list = { keys = { ["<c-f>"] = false } },
+			},
+			sources = {
+				projects = { win = { input = { keys = { ["<c-f>"] = false } } } },
+			},
 		},
 		lazygit = {
 			configure = true,

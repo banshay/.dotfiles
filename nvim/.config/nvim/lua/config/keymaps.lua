@@ -97,8 +97,15 @@ vim.keymap.set("n", "<leader>jf", function()
 end)
 
 vim.keymap.set("n", "<leader>jt", function()
+	vim.cmd("VtrSendCtrlC")
+
+	local runCommand = replace_file_name(vim.g.VTRTEST)
 	vim.cmd("write")
-	vim.cmd("VtrSendCommandToRunner! zig build test --summary all --watch")
+	if runCommand then
+		vim.cmd("VtrSendCommandToRunner! " .. runCommand)
+	else
+		vim.cmd("VtrSendCommandToRunner! zig build test --watch --summary all")
+	end
 end)
 
 vim.keymap.set("n", "<leader>jr", function()
