@@ -3,6 +3,9 @@
 -- Add any additional keymaps here
 
 local replace_file_name = function(str)
+	if not str then
+		return nil
+	end
 	local file_name = vim.fn.expand("%")
 	if file_name then
 		return string.gsub(str, "%%", file_name)
@@ -75,49 +78,49 @@ vim.keymap.set("n", "?", "?\\v\\c")
 
 vim.keymap.set("v", "<leader>p", '"_dP')
 
--- VTR bindings
+local function run_in_rex(cmd)
+	local block = vim.env.REX_BLOCK
+	if not block then
+		vim.notify("rex: REX_BLOCK not set; start nvim from a Rex terminal", vim.log.levels.WARN)
+		return
+	end
+	vim.fn.jobstart({ "rex", "-S", "win", "do", "-s", block, "run_float", "command=" .. cmd }, {
+		on_exit = function(_, code)
+			if code ~= 0 then
+				vim.schedule(function()
+					vim.notify("rex: run_float failed (exit " .. code .. ")", vim.log.levels.WARN)
+				end)
+			end
+		end,
+	})
+end
+
 vim.keymap.set("n", "<leader>ja", function()
 	vim.cmd("VtrAttachToPane")
 end)
 
 vim.keymap.set("n", "<leader>jp", function()
-	local buildCommand = replace_file_name(vim.g.VTRBUILD)
+	local buildCommand = replace_file_name(vim.g.VTRBUILD) or "zig build"
 	vim.cmd("write")
-	if buildCommand then
-		vim.cmd("VtrSendCommandToRunner!" .. buildCommand)
-	else
-		vim.cmd("VtrSendCommandToRunner! zig build")
-	end
+	run_in_rex(buildCommand)
 end)
 
 vim.keymap.set("n", "<leader>jf", function()
 	local fileName = vim.fn.expand("%")
 	vim.cmd("write")
-	vim.cmd("VtrSendCommandToRunner! zig test " .. fileName)
+	run_in_rex("zig test " .. fileName)
 end)
 
 vim.keymap.set("n", "<leader>jt", function()
-	vim.cmd("VtrSendCtrlC")
-
-	local runCommand = replace_file_name(vim.g.VTRTEST)
+	local runCommand = replace_file_name(vim.g.VTRTEST) or "zig build test --watch --summary all"
 	vim.cmd("write")
-	if runCommand then
-		vim.cmd("VtrSendCommandToRunner! " .. runCommand)
-	else
-		vim.cmd("VtrSendCommandToRunner! zig build test --watch --summary all")
-	end
+	run_in_rex(runCommand)
 end)
 
 vim.keymap.set("n", "<leader>jr", function()
-	vim.cmd("VtrSendCtrlC")
-
-	local runCommand = replace_file_name(vim.g.VTRRUN)
+	local runCommand = replace_file_name(vim.g.VTRRUN) or "zig build run"
 	vim.cmd("write")
-	if runCommand then
-		vim.cmd("VtrSendCommandToRunner! " .. runCommand)
-	else
-		vim.cmd("VtrSendCommandToRunner! zig build run")
-	end
+	run_in_rex(runCommand)
 end)
 
 vim.keymap.set("n", "<leader>jc", function()
@@ -142,7 +145,7 @@ vim.keymap.set("v", "<leader>jr", function()
 		lines = { lines }
 	end
 	local concat = table.concat(lines, " ")
-	vim.cmd("VtrSendCommandToRunner! " .. concat)
+	run_in_rex(concat)
 end)
 
 local function open_next_file()

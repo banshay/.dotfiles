@@ -20,7 +20,7 @@
             "output": ["text"]
           }
         },
-        "Qwen4-35B-A3B": {
+        "Qwen4-35B": {
           "name": "Qwen4",
           "capabilities": {
             "tools": true,
