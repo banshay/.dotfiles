@@ -21,5 +21,19 @@ if [[ -z $existing ]]; then
   existing=$(rex -S win new "$label" --shell=none --json -- wsl.exe --cd "$selected" | jq -r '.session_id')
 fi
 
+# With several Rex windows open, session.select needs an explicit client or it
+# fails as ambiguous. Target the client that owns this block, i.e. the window
+# the script was started from.
+target_client=""
+if [[ -n ${REX_BLOCK:-} ]]; then
+  target_client=$(rex -S win api call -s "$REX_BLOCK" session.view 2>/dev/null \
+    | jq -r --arg b "$REX_BLOCK" \
+      '[.windows[]?.layers[]?.blocks[]? | select(.block_id == $b)] | .[0].owner // empty')
+fi
+
 # Requires Remote Control enabled in the Rex app; ignore otherwise.
-rex -S win do session.select session_id="$existing" 2>/dev/null || true
+if [[ -n $target_client ]]; then
+  rex -S win -C "$target_client" do session.select session_id="$existing" 2>/dev/null || true
+else
+  rex -S win do session.select session_id="$existing" 2>/dev/null || true
+fi

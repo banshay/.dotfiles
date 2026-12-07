@@ -79,6 +79,10 @@ vim.keymap.set("n", "?", "?\\v\\c")
 vim.keymap.set("v", "<leader>p", '"_dP')
 
 local function run_in_rex(cmd)
+	if cmd == nil then
+		cmd = ""
+	end
+
 	local block = vim.env.REX_BLOCK
 	if not block then
 		vim.notify("rex: REX_BLOCK not set; start nvim from a Rex terminal", vim.log.levels.WARN)
@@ -125,6 +129,10 @@ end)
 
 vim.keymap.set("n", "<leader>jc", function()
 	vim.cmd("VtrSendCtrlC")
+end)
+
+vim.keymap.set("n", "<leader>jo", function()
+	run_in_rex()
 end)
 
 vim.keymap.set("v", "<leader>jr", function()
