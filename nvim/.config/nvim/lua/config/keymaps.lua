@@ -121,6 +121,79 @@ vim.keymap.set("n", "<leader>jt", function()
 	run_in_rex(runCommand)
 end)
 
+local function odin_has_test_attr(from_lnum, to_lnum)
+	for lnum = from_lnum, to_lnum do
+		for attr in vim.fn.getline(lnum):gmatch("@%b()") do
+			if attr:find("test") then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+local function odin_test_at_cursor()
+	local cursor = vim.fn.line(".")
+
+	-- cursor may sit on the attribute block of the proc below
+	if vim.fn.getline(cursor):match("^%s*%@%(") then
+		for lnum = cursor + 1, vim.fn.line("$") do
+			local line = vim.fn.getline(lnum):match("^%s*(.-)%s*$")
+			if line:sub(1, 2) == "@(" then
+				-- part of the attribute block
+			elseif line == "" then
+				return nil
+			else
+				local name = line:match("^([%w_]+)%s*::%s*proc")
+				if name and odin_has_test_attr(cursor, lnum - 1) then
+					return name
+				end
+				return nil
+			end
+		end
+		return nil
+	end
+
+	-- nearest proc declaration at or above the cursor
+	for lnum = cursor, 1, -1 do
+		local name = vim.fn.getline(lnum):match("^([%w_]+)%s*::%s*proc")
+		if name then
+			local top = lnum
+			while top > 1 and vim.fn.getline(top - 1):match("^%s*%@%(") do
+				top = top - 1
+			end
+			if odin_has_test_attr(top, lnum) then
+				return name
+			end
+			return nil
+		end
+	end
+end
+
+local function odin_package()
+	for lnum = 1, math.min(vim.api.nvim_buf_line_count(0), 100) do
+		local pkg = vim.fn.getline(lnum):match("^package%s+([%w_]+)")
+		if pkg then
+			return pkg
+		end
+	end
+	return vim.fn.fnamemodify(vim.fn.expand("%:p:h"), ":t")
+end
+
+vim.keymap.set("n", "<leader>jj", function()
+	if vim.bo.filetype ~= "odin" then
+		return
+	end
+	local fileName = vim.fn.expand("%")
+	local test_name = odin_test_at_cursor()
+	vim.cmd("write")
+	if test_name then
+		run_in_rex("odin test " .. fileName .. " -define:ODIN_TEST_NAMES=" .. odin_package() .. "." .. test_name)
+	else
+		run_in_rex("odin test " .. fileName)
+	end
+end)
+
 vim.keymap.set("n", "<leader>jr", function()
 	local runCommand = replace_file_name(vim.g.VTRRUN) or "zig build run"
 	vim.cmd("write")
