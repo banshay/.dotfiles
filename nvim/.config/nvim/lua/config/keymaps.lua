@@ -30,7 +30,22 @@ vim.keymap.set("n", "à", "}")
 vim.keymap.set("n", "<C-u>", "<C-u>zz")
 vim.keymap.set("n", "<C-d>", "<C-d>zz")
 
-vim.keymap.set("n", "<C-f>", "<cmd>silent !tmux neww ~/.local/scripts/tmux-sessionizer<CR>")
+vim.keymap.set("n", "<C-f>", function()
+	vim.cmd("belowright 15split | terminal $HOME/.local/scripts/rex-sessionizer")
+	local buf = vim.api.nvim_get_current_buf()
+	vim.api.nvim_create_autocmd("TermClose", {
+		buffer = buf,
+		once = true,
+		callback = function()
+			vim.schedule(function()
+				if vim.api.nvim_buf_is_valid(buf) then
+					vim.api.nvim_buf_delete(buf, { force = true })
+				end
+			end)
+		end,
+	})
+	vim.cmd("startinsert")
+end)
 
 -- vim.keymap.set("n", "<leader>gs", vim.cmd.Git)
 
