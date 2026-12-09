@@ -203,9 +203,9 @@ vim.keymap.set("n", "<leader>jj", function()
 	local test_name = odin_test_at_cursor()
 	vim.cmd("write")
 	if test_name then
-		run_in_rex("odin test " .. fileName .. " -define:ODIN_TEST_NAMES=" .. odin_package() .. "." .. test_name)
+		run_in_rex("odin test . -define:ODIN_TEST_NAMES=" .. odin_package() .. "." .. test_name)
 	else
-		run_in_rex("odin test " .. fileName)
+		run_in_rex("odin test .")
 	end
 end)
 
